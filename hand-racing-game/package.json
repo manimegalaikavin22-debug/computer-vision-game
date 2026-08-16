@@ -1,0 +1,9 @@
+{
+  "name": "hand-controlled-racing-game",
+  "version": "1.0.0",
+  "description": "Hand-controlled Three.js racing game using MediaPipe Hands",
+  "scripts": {
+    "start": "npx serve ."
+  },
+  "license": "MIT"
+}

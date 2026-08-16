@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Hand-Controlled Racing Game</title>
+<link rel="stylesheet" href="src/style.css" />
+
+<!-- MediaPipe Hands (classic scripts, must load before our module runs) -->
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+
+<!-- Three.js via import map (ES modules) -->
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+
+  <!-- Three.js render target -->
+  <canvas id="game-canvas"></canvas>
+
+  <!-- Hidden camera video + small debug overlay showing hand landmarks -->
+  <div id="cam-wrap">
+    <video id="input-video" playsinline></video>
+    <canvas id="hand-overlay" width="220" height="165"></canvas>
+  </div>
+
+  <!-- HUD -->
+  <div id="hud">
+    <div class="hud-top">
+      <div class="hud-box">Speed<br><span id="hud-speed">0</span> km/h</div>
+      <div class="hud-box">Level<br><span id="hud-level">1</span></div>
+      <div class="hud-box">Lap<br><span id="hud-lap">1</span>/<span id="hud-lap-total">3</span></div>
+      <div class="hud-box">Score<br><span id="hud-score">0</span></div>
+    </div>
+    <div class="hud-bottom">
+      <div id="nitro-bar-wrap">
+        NITRO
+        <div id="nitro-bar"><div id="nitro-fill"></div></div>
+      </div>
+    </div>
+    <div id="minimap-wrap">
+      <canvas id="minimap-canvas" width="170" height="170"></canvas>
+    </div>
+
+    <!-- Live steering wheel: rotates in real time with your hand -->
+    <div id="wheel-wrap">
+      <svg id="wheel-svg" viewBox="0 0 100 100" width="90" height="90">
+        <circle cx="50" cy="50" r="42" fill="none" stroke="#2b2f38" stroke-width="10"/>
+        <circle cx="50" cy="50" r="42" fill="none" stroke="#ffcc33" stroke-width="3"/>
+        <line x1="50" y1="12" x2="50" y2="50" stroke="#ffcc33" stroke-width="5" stroke-linecap="round"/>
+        <line x1="14" y1="65" x2="50" y2="50" stroke="#ffcc33" stroke-width="5" stroke-linecap="round"/>
+        <line x1="86" y1="65" x2="50" y2="50" stroke="#ffcc33" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="50" cy="50" r="8" fill="#ffcc33"/>
+      </svg>
+    </div>
+
+    <!-- Camera view toggle: switch between outside (chase) and in-car (cockpit) -->
+    <button id="view-toggle-btn">🎥 View: Outside</button>
+  </div>
+
+  <!-- Calibration / start overlay -->
+  <div id="start-screen">
+    <h1>🏎️ Hand-Controlled Racing Game</h1>
+    <p>Allow camera access. Just one relaxed hand is enough — no need to hold your arm up.</p>
+    <ul>
+      <li><b>Move your hand left/right</b> → steer</li>
+      <li>The car <b>cruises forward automatically</b> — no gesture needed</li>
+      <li><b>Lift your hand slightly</b> → speed boost</li>
+      <li><b>Close your hand into a fist</b> → brake</li>
+    </ul>
+    <button id="start-btn">Start Camera & Race</button>
+    <p id="calib-status">Waiting for camera...</p>
+  </div>
+
+  <!-- Game over / leaderboard modal -->
+  <div id="gameover-screen" class="hidden">
+    <h2 id="gameover-title">Race Finished!</h2>
+    <p id="gameover-score">Score: 0</p>
+    <input id="player-name" maxlength="12" placeholder="Enter your name" />
+    <button id="save-score-btn">Save Score</button>
+    <h3>🏆 Leaderboard</h3>
+    <ol id="leaderboard-list"></ol>
+    <button id="restart-btn">Race Again</button>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
